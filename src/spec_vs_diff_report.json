@@ -1,0 +1,60 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-17T01:05:46.765Z",
+  "summary": "The diff adds new frontend admin setup/login forms and a localStorage-based admin session, and updates admin route guarding/header/logout UI accordingly. Backend adds createAdmin/adminLogin storing email+passwordHash and updates an adminPrincipal. However, the backend does not implement a real session/token mechanism, and frontend authorization still relies on canister caller principal (via isCallerAdmin) rather than a session/token provided to each admin-only operation. Several additional, unrelated frontend features appear in the file summaries (e.g., Quick Add route, auto seed data).",
+  "missing_requirements": [
+    {
+      "id": "REQ-2",
+      "requirement": "Backend support for a single admin account using email/password with (a) one-time initial setup, (b) login that returns an authenticated session/token, and (c) server-side authorization checks that use this session/token to protect all admin-only operations; plus an API to determine whether admin is configured.",
+      "reason": "Backend createAdmin/adminLogin do not return any session/token, and there is no explicit backend API to check whether an admin is configured. Frontend stores only an email/timestamp in localStorage and then calls actor.isCallerAdmin(), indicating auth is still principal-based rather than token-based. The diff summary also does not show admin-only methods being updated to require/validate a provided token for offers/posts/analytics/seed/admin queries.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/hooks/useAdminAuth.ts",
+        "frontend/src/hooks/useAdminSession.ts",
+        "frontend/src/hooks/useAuthz.ts"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "Principal-based admin authorization (assigning/updating an adminPrincipal based on caller) rather than a session/token-based authorization model.",
+      "reason": "BuildRequest explicitly calls for a session/token mechanism used for server-side authorization checks. The diff instead introduces/relies on storing the caller principal as the admin and checking admin status via isCallerAdmin(), which is a different (principal-based) auth model.",
+      "evidence": [
+        "backend/main.mo",
+        "frontend/src/hooks/useAuthz.ts",
+        "frontend/src/hooks/useAdminAuth.ts"
+      ]
+    },
+    {
+      "description": "Unrequested 'Quick Add' admin route and broader admin panel routing changes.",
+      "reason": "Not requested by REQ-1..REQ-5 (which are focused on replacing Internet Identity gating with single-admin email/password auth).",
+      "evidence": [
+        "frontend-file-summaries.txt (\"frontend/src/App.tsx\": \"...including new Quick Add admin route...\")"
+      ]
+    },
+    {
+      "description": "Automatic seeding of the database on first app load.",
+      "reason": "Not requested; BuildRequest non-goals include extra features beyond auth flow changes, and does not request auto-seeding behavior.",
+      "evidence": [
+        "frontend-file-summaries.txt (\"frontend/src/hooks/useSeedData.ts\": \"Hook that automatically seeds the database with sample data on first app load.\")"
+      ]
+    }
+  ],
+  "confidence": 0.74,
+  "changed_files": [
+    "backend/main.mo",
+    "frontend-file-summaries.txt",
+    "frontend/src/components/auth/AdminLoginForm.tsx",
+    "frontend/src/components/auth/AdminRouteGuard.tsx",
+    "frontend/src/components/auth/AdminSetupForm.tsx",
+    "frontend/src/components/auth/LoginButton.tsx",
+    "frontend/src/components/layout/SiteHeader.tsx",
+    "frontend/src/components/layout/SiteLayout.tsx",
+    "frontend/src/hooks/useAdminAuth.ts",
+    "frontend/src/hooks/useAdminSession.ts",
+    "frontend/src/hooks/useAuthz.ts",
+    "frontend/src/utils/passwordHash.ts",
+    "project_state.json"
+  ]
+}

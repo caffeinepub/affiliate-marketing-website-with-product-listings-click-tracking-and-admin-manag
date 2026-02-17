@@ -1,0 +1,91 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-replace-the-current-internet-identity-based-admin-gating-with-a-single-admin-email-password-authentication-flow-for-all-admin-routes-so-that-an-admin-can-log-in-using-email-and-password-no-internet-identity-required",
+      "featureTitle": "Replace the current Internet Identity-based admin gating with a single-admin email/password authentication flow for all /admin routes, so that an admin can log in using email and password (no Internet Identity required).",
+      "files": [
+        "frontend/src/components/auth/AdminRouteGuard.tsx",
+        "frontend/src/hooks/useAdminAuth.ts",
+        "frontend/src/hooks/useAdminSession.ts",
+        "frontend/src/utils/passwordHash.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-1"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-update-the-frontend-admin-route-guard-and-header-admin-navigation-to-use-the-new-email-password-admin-session-state-instead-of-internet-identity-identity-admin-checks",
+      "featureTitle": "Update the frontend admin route guard and header admin navigation to use the new email/password admin session state instead of Internet Identity identity/admin checks.",
+      "files": [
+        "frontend/src/components/auth/LoginButton.tsx",
+        "frontend/src/components/layout/SiteHeader.tsx",
+        "frontend/src/hooks/useAuthz.ts"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-3"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-provide-a-first-time-admin-setup-screen-flow-on-admin-that-allows-configuring-the-single-admin-email-and-password-if-no-admin-is-configured-yet-and-then-proceeds-to-the-normal-admin-login-session-flow-thereafter",
+      "featureTitle": "Provide a first-time Admin Setup screen/flow on /admin that allows configuring the single admin email and password if no admin is configured yet, and then proceeds to the normal admin login/session flow thereafter.",
+      "files": [
+        "frontend/src/components/auth/AdminLoginForm.tsx",
+        "frontend/src/components/auth/AdminRouteGuard.tsx",
+        "frontend/src/components/auth/AdminSetupForm.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-4"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-ensure-all-user-facing-text-for-the-new-admin-setup-login-logout-ui-is-in-english-and-uses-clear-error-messaging-for-invalid-credentials-and-unauthorized-access",
+      "featureTitle": "Ensure all user-facing text for the new admin setup/login/logout UI is in English and uses clear error messaging for invalid credentials and unauthorized access.",
+      "files": [
+        "frontend/src/components/auth/AdminLoginForm.tsx",
+        "frontend/src/components/auth/AdminRouteGuard.tsx",
+        "frontend/src/components/auth/AdminSetupForm.tsx",
+        "frontend/src/components/layout/SiteLayout.tsx"
+      ],
+      "components": [
+        "authorization@4.0.0",
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-5"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

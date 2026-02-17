@@ -1,0 +1,172 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "LootGhar Deal — Email/Password Single-Admin Auth for Admin Panel (Frontend)",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Replace Internet Identity-based admin gating with an email/password admin session for all /admin routes (frontend session + backend calls).",
+      "acceptanceCriteria": [
+        "Visiting any /admin route while logged out shows an email/password login experience (not an Internet Identity sign-in prompt).",
+        "After successful email/password login, the admin can access all existing admin pages (dashboard, offers, posts, analytics).",
+        "Logging out removes admin access and returns /admin routes to the login experience.",
+        "No public (non-admin) pages require login."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useAdminSession.ts",
+          "operation": "create",
+          "description": "Create a small session-state hook for single-admin auth (store/restore/clear admin session token in browser storage; expose isAuthenticated + token accessors)."
+        },
+        {
+          "path": "frontend/src/utils/passwordHash.ts",
+          "operation": "create",
+          "description": "Add a frontend utility to hash a password into the format expected by backend admin auth (e.g., Web Crypto hashing returning Uint8Array), to support createAdmin/adminLogin calls without storing raw passwords."
+        },
+        {
+          "path": "frontend/src/hooks/useAdminAuth.ts",
+          "operation": "create",
+          "description": "Add admin-auth hooks to: (1) check whether an admin is configured (for setup-vs-login UX), (2) perform admin setup (createAdmin), (3) perform login (adminLogin returning a session token), and (4) logout (clear stored session + clear query cache)."
+        },
+        {
+          "path": "frontend/src/backend.d.ts",
+          "operation": "modify",
+          "description": "Update the frontend backend type definitions to reflect the new single-admin email/password session capabilities used by the UI (e.g., admin-configured check and token-based login semantics) so TypeScript matches the updated backend interface."
+        },
+        {
+          "path": "frontend/src/components/auth/AdminRouteGuard.tsx",
+          "operation": "modify",
+          "description": "Replace the Internet Identity gating logic with email/password admin session gating: when no session, render setup-or-login flow; when session exists, allow children; handle unauthorized/expired session by returning to login with a clear English message. Use shadcn-ui components (Card, Button, Input, Label, etc.) for the forms and states. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/hooks/useAdminQueries.ts",
+          "operation": "create",
+          "description": "Create admin-only React Query hooks that call protected backend capabilities using the stored admin session token (offers/posts/analytics reads and mutations used by admin pages), keeping public browsing hooks unchanged so public pages do not require login."
+        },
+        {
+          "path": "frontend/src/pages/admin/AdminDashboardPage.tsx",
+          "operation": "modify",
+          "description": "Switch admin data reads to the new admin-only hooks (token-based) so the dashboard loads only when authenticated via email/password session."
+        },
+        {
+          "path": "frontend/src/pages/admin/AdminOffersPage.tsx",
+          "operation": "modify",
+          "description": "Switch offers list + delete actions to the new admin-only hooks so admin operations use the email/password session token."
+        },
+        {
+          "path": "frontend/src/pages/admin/AdminOfferEditorPage.tsx",
+          "operation": "modify",
+          "description": "Switch create/update offer mutations to the new admin-only hooks so saves use the email/password session token."
+        },
+        {
+          "path": "frontend/src/pages/admin/AdminQuickAddOfferPage.tsx",
+          "operation": "modify",
+          "description": "Switch quick-add offer creation to the new admin-only hooks so creation uses the email/password session token."
+        },
+        {
+          "path": "frontend/src/pages/admin/AdminPostsPage.tsx",
+          "operation": "modify",
+          "description": "Switch posts list reads to the new admin-only hooks so the admin view uses the email/password session token."
+        },
+        {
+          "path": "frontend/src/pages/admin/AdminPostEditorPage.tsx",
+          "operation": "modify",
+          "description": "Switch create/update post mutations to the new admin-only hooks so saves use the email/password session token."
+        },
+        {
+          "path": "frontend/src/pages/admin/AdminAnalyticsPage.tsx",
+          "operation": "modify",
+          "description": "Switch analytics reads to the new admin-only hooks so analytics loads only with a valid email/password session token."
+        }
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "summary": "Update the admin route guard and header admin navigation to use email/password admin session state (not Internet Identity).",
+      "acceptanceCriteria": [
+        "frontend/src/components/auth/AdminRouteGuard.tsx no longer depends on Internet Identity for admin access checks.",
+        "frontend/src/components/layout/SiteHeader.tsx shows the “Admin” navigation link based on email/password admin session state (not Internet Identity identity).",
+        "The login/logout UI shown on admin routes uses the new email/password auth flow (not frontend/src/components/auth/LoginButton.tsx Internet Identity behavior)."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/hooks/useAuthz.ts",
+          "operation": "modify",
+          "description": "Refactor admin-check logic to rely on the email/password admin session state (token presence + backend authorization check), removing dependencies on Internet Identity."
+        },
+        {
+          "path": "frontend/src/components/layout/SiteHeader.tsx",
+          "operation": "modify",
+          "description": "Update header logic so the “Admin” nav link is shown based on the email/password admin session (and/or verified admin status), and replace the Internet Identity LoginButton on /admin routes with new admin session login/logout controls. Use shadcn-ui Button where needed. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/LoginButton.tsx",
+          "operation": "modify",
+          "description": "Ensure this Internet Identity login/logout component is no longer used for /admin route authentication UI (keep component for any existing non-admin usage if still needed, but remove admin coupling)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Add first-time Admin Setup flow on /admin when no admin is configured, then switch to normal admin login thereafter.",
+      "acceptanceCriteria": [
+        "When no admin exists yet, /admin displays an Admin Setup form to set the admin email and password.",
+        "After setup completes, the app prompts the user to log in (or automatically logs in if supported by the backend design) and grants access to the admin dashboard.",
+        "After an admin is configured, the setup UI is no longer available and /admin shows only the login flow for the configured admin."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/auth/AdminSetupForm.tsx",
+          "operation": "create",
+          "description": "Create an Admin Setup form UI (email + password + confirm password) that calls the admin-setup hook when the backend reports no admin configured. Use shadcn-ui form inputs/buttons/cards for consistent styling. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/AdminLoginForm.tsx",
+          "operation": "create",
+          "description": "Create an Admin Login form UI (email + password) that calls the admin-login hook and stores the returned session token on success. Use shadcn-ui components for layout and validation messaging. Verify the component's usage instructions before implementing."
+        },
+        {
+          "path": "frontend/src/components/auth/AdminRouteGuard.tsx",
+          "operation": "modify",
+          "description": "Wire the setup-vs-login decision into /admin access: query admin-configured state; show AdminSetupForm when not configured; otherwise show AdminLoginForm; after successful setup/login, render the requested admin page content."
+        },
+        {
+          "path": "frontend/src/App.tsx",
+          "operation": "modify",
+          "description": "Confirm all /admin routes remain wrapped with AdminRouteGuard so the first-time setup/login flow is consistently applied across dashboard, offers, posts, and analytics (no orphan admin views)."
+        }
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "summary": "Ensure all new admin auth UI text is English with clear, safe error messaging.",
+      "acceptanceCriteria": [
+        "Invalid email/password shows an English error message without exposing sensitive details.",
+        "Unauthorized access to admin routes shows an English message explaining that admin login is required.",
+        "Logout success state is clearly reflected in the UI in English."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/auth/AdminRouteGuard.tsx",
+          "operation": "modify",
+          "description": "Update all guard messages/states to clear English copy: admin login required, permission/unauthorized states, session expired, and safe error messages that do not reveal credential details."
+        },
+        {
+          "path": "frontend/src/components/auth/AdminLoginForm.tsx",
+          "operation": "modify",
+          "description": "Add English validation + error states (invalid credentials, required fields) and success handling messaging consistent with the admin session flow."
+        },
+        {
+          "path": "frontend/src/components/auth/AdminSetupForm.tsx",
+          "operation": "modify",
+          "description": "Add English validation + error states (password mismatch, weak/empty input messaging as applicable) and clear post-setup guidance (e.g., ‘Admin account created. Please log in.’ or auto-login behavior if supported)."
+        },
+        {
+          "path": "frontend/src/components/layout/SiteLayout.tsx",
+          "operation": "modify",
+          "description": "Prevent Internet Identity profile-setup UX from appearing on /admin routes (so admin auth remains email/password only), and ensure any admin-logout state returns users to the English login-required experience."
+        }
+      ]
+    }
+  ]
+}

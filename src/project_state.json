@@ -1,0 +1,64 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "LootGhar Deal affiliate-marketing web app; add an Admin Panel so a single admin can log in and manage products manually.",
+  "architectural_notes": [
+    "Admin authentication will be email/password-based (not Internet Identity).",
+    "Admin system should support only one admin account (single-admin model)."
+  ],
+  "known_issues": [],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-replace-the-current-internet-identity-based-admin-gating-with-a-single-admin-email-password-authentication-flow-for-all-admin-routes-so-that-an-admin-can-log-in-using-email-and-password-no-internet-identity-required",
+      "title": "Replace the current Internet Identity-based admin gating with a single-admin email/password authentication flow for all /admin routes, so that an admin can log in using email and password (no Internet Identity required).",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-update-the-frontend-admin-route-guard-and-header-admin-navigation-to-use-the-new-email-password-admin-session-state-instead-of-internet-identity-identity-admin-checks",
+      "title": "Update the frontend admin route guard and header admin navigation to use the new email/password admin session state instead of Internet Identity identity/admin checks.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-provide-a-first-time-admin-setup-screen-flow-on-admin-that-allows-configuring-the-single-admin-email-and-password-if-no-admin-is-configured-yet-and-then-proceeds-to-the-normal-admin-login-session-flow-thereafter",
+      "title": "Provide a first-time Admin Setup screen/flow on /admin that allows configuring the single admin email and password if no admin is configured yet, and then proceeds to the normal admin login/session flow thereafter.",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-ensure-all-user-facing-text-for-the-new-admin-setup-login-logout-ui-is-in-english-and-uses-clear-error-messaging-for-invalid-credentials-and-unauthorized-access",
+      "title": "Ensure all user-facing text for the new admin setup/login/logout UI is in English and uses clear error messaging for invalid credentials and unauthorized access.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Build Admin Panel: single-admin email/password login, admin-only dashboard, and product management (add/edit/delete, list/table)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Implement backend support for a single admin account using email/password, including: (a) one-time initial admin setup when no admin exists yet, (b) admin login that returns an authenticated session/token, and (c) server-side authorization checks that use this session/token to protect all admin-only operations.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "status": "pending"
+    }
+  ],
+  "projectName": "LootGhar Deal",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

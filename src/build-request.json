@@ -1,0 +1,115 @@
+{
+  "kind": "build_request",
+  "title": "Single-admin email/password authentication for Admin Panel",
+  "projectName": "LootGhar Deal",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Replace the current Internet Identity-based admin gating with a single-admin email/password authentication flow for all /admin routes, so that an admin can log in using email and password (no Internet Identity required).",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Yes, I want only one Admin. 2. I want Email/Password based login. Please create the Admin Panel with these settings now"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Visiting any /admin route while logged out shows an email/password login experience (not an Internet Identity sign-in prompt).",
+        "After successful email/password login, the admin can access all existing admin pages (dashboard, offers, posts, analytics).",
+        "Logging out removes admin access and returns /admin routes to the login experience.",
+        "No public (non-admin) pages require login."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Implement backend support for a single admin account using email/password, including: (a) one-time initial admin setup when no admin exists yet, (b) admin login that returns an authenticated session/token, and (c) server-side authorization checks that use this session/token to protect all admin-only operations.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Yes, I want only one Admin. 2. I want Email/Password based login. Please create the Admin Panel with these settings now"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Backend exposes an API to determine whether an admin account is already configured (for first-time setup UX).",
+        "Backend provides an admin login API that validates the configured email/password and returns a session/token usable by the frontend.",
+        "All admin-only backend methods (offers/posts/analytics/seed/admin queries) reject calls that do not provide a valid admin session/token.",
+        "It is not possible to create a second admin account via any backend API (single-admin only)."
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "Update the frontend admin route guard and header admin navigation to use the new email/password admin session state instead of Internet Identity identity/admin checks.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "I want Email/Password based login."
+        ]
+      },
+      "acceptanceCriteria": [
+        "frontend/src/components/auth/AdminRouteGuard.tsx no longer depends on Internet Identity for admin access checks.",
+        "frontend/src/components/layout/SiteHeader.tsx shows the “Admin” navigation link based on email/password admin session state (not Internet Identity identity).",
+        "The login/logout UI shown on admin routes uses the new email/password auth flow (not frontend/src/components/auth/LoginButton.tsx Internet Identity behavior)."
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "Provide a first-time Admin Setup screen/flow on /admin that allows configuring the single admin email and password if no admin is configured yet, and then proceeds to the normal admin login/session flow thereafter.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Yes, I want only one Admin."
+        ]
+      },
+      "acceptanceCriteria": [
+        "When no admin exists yet, /admin displays an Admin Setup form to set the admin email and password.",
+        "After setup completes, the app prompts the user to log in (or automatically logs in if supported by the backend design) and grants access to the admin dashboard.",
+        "After an admin is configured, the setup UI is no longer available and /admin shows only the login flow for the configured admin."
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Ensure all user-facing text for the new admin setup/login/logout UI is in English and uses clear error messaging for invalid credentials and unauthorized access.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "Use English for any user-facing text in the build request."
+        ]
+      },
+      "acceptanceCriteria": [
+        "Invalid email/password shows an English error message without exposing sensitive details.",
+        "Unauthorized access to admin routes shows an English message explaining that admin login is required.",
+        "Logout success state is clearly reflected in the UI in English."
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not edit files under frontend/src/hooks/useInternetIdentity.ts or frontend/src/hooks/useInternetIdentity.tsx, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, or anything under frontend/src/components/ui (these are immutable).",
+    "Keep the backend as a single Motoko actor in backend/main.mo; only add backend/migration.mo if a stable-state upgrade is required.",
+    "Do not introduce multi-admin management; the system must support exactly one admin account."
+  ],
+  "nonGoals": [
+    "Internet Identity authentication for admin access.",
+    "Multiple admin accounts, roles, or permissions beyond a single admin.",
+    "Password reset, email verification, or SMTP/email delivery integrations.",
+    "Real-time features (websockets/push notifications) or any external database/auth provider."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}
